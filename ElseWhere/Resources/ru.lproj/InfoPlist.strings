@@ -1,0 +1,3 @@
+"NSLocationWhenInUseUsageDescription" = "ElseWhere держит себя активным в фоне, чтобы подменённая геопозиция не сбрасывалась.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "ElseWhere держит себя активным в фоне, чтобы подменённая геопозиция не сбрасывалась.";
+"NSLocalNetworkUsageDescription" = "ElseWhere подключается к сервисам разработчика на этом iPhone и появляется в Настройках для сопряжения.";

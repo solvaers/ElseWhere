@@ -1,0 +1,11 @@
+build/
+ElseWhere.ipa
+ElseWhere.xcodeproj/
+Vendor/idevice-src/
+Vendor/idevice/
+ElseWhere/Resources/DDI/
+.DS_Store
+*.ipa
+tmp/
+*.mobiledevicepairing
+*.mobiledevicepair

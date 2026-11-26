@@ -1,0 +1,3 @@
+"NSLocationWhenInUseUsageDescription" = "ElseWhere stays active in the background so the simulated location doesn’t reset.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "ElseWhere stays active in the background so the simulated location doesn’t reset.";
+"NSLocalNetworkUsageDescription" = "ElseWhere connects to developer services on this iPhone and shows up in Settings for pairing.";

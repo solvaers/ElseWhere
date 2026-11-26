@@ -1,0 +1,47 @@
+name: ElseWhere
+options:
+  bundleIdPrefix: ers.app
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  ElseWhere:
+    type: application
+    platform: iOS
+    sources:
+      - path: ElseWhere
+        excludes:
+          - Resources/DDI
+          - Info.plist
+      - path: ElseWhere/Resources/DDI
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ers.app.elsewhere
+        PRODUCT_NAME: ElseWhere
+        INFOPLIST_FILE: ElseWhere/Info.plist
+        SWIFT_OBJC_BRIDGING_HEADER: ElseWhere/Bridge/ElseWhere-Bridging-Header.h
+        HEADER_SEARCH_PATHS: $(PROJECT_DIR)/Vendor/idevice/include
+        LIBRARY_SEARCH_PATHS: $(PROJECT_DIR)/Vendor/idevice/lib
+        LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]: $(PROJECT_DIR)/Vendor/idevice/lib-sim
+        OTHER_LDFLAGS: -lidevice_ffi -lresolv
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTED_PLATFORMS: iphoneos iphonesimulator
+        ARCHS[sdk=iphonesimulator*]: arm64
+        SUPPORTS_MACCATALYST: NO
+        ENABLE_BITCODE: NO
+        DEAD_CODE_STRIPPING: YES
+        STRIP_INSTALLED_PRODUCT: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - sdk: Security.framework
+      - sdk: SystemConfiguration.framework
+      - sdk: CoreFoundation.framework
+      - sdk: MapKit.framework
+      - sdk: CoreLocation.framework

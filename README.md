@@ -1,61 +1,60 @@
 # ElseWhere
 
-Своё приложение для подмены геопозиции на iPhone без джейлбрейка и без компьютера
-после настройки. Ставится через sideload с бесплатным Apple ID: никаких особых
-entitlements (VPN, App Groups) ему не нужно.
+Your own app for spoofing location on iPhone, with no jailbreak and no computer
+after setup. It is sideloaded with a free Apple ID and needs no special
+entitlements (VPN, App Groups).
 
-## Как устроено
+## How it works
 
 ```
-ElseWhere ──TCP──▶ 10.7.0.1:62078 ──(LocalDevVPN заворачивает обратно)──▶ lockdownd этого же iPhone
+ElseWhere ──TCP──▶ 10.7.0.1:62078 ──(LocalDevVPN loops it back)──▶ lockdownd on the same iPhone
                └─ CoreDeviceProxy → RSD → DVT LocationSimulation
 ```
 
-- Протокол реализует открытая библиотека [idevice](https://github.com/jkcoxson/idevice)
-  (Rust, через C FFI).
-- Туннель до самого себя даёт бесплатный **LocalDevVPN** из App Store, поэтому
-  ElseWhere не нужен свой Network Extension.
-- В первый раз ElseWhere монтирует Developer Disk Image (вложен в приложение, взят
-  из Xcode). Apple подписывает его под конкретный iPhone, для этого нужен интернет.
-- iOS держит подменённую точку, пока открыт канал симуляции. Поэтому ElseWhere
-  остаётся в фоне через фоновую геолокацию (синяя «пилюля» в статус-баре) и раз
-  в 20 секунд переотправляет точку, при обрыве переподключается сам.
+- The protocol is implemented by the open-source [idevice](https://github.com/jkcoxson/idevice)
+  library (Rust, via C FFI).
+- The tunnel back to the device itself comes from the free **LocalDevVPN** on the App Store, so
+  ElseWhere doesn't need its own Network Extension.
+- On first use ElseWhere mounts the Developer Disk Image (bundled in the app, taken
+  from Xcode). Apple signs it for the specific iPhone, which requires internet access.
+- iOS keeps the spoofed location only while the simulation channel is open. So ElseWhere
+  stays in the background using background location (the blue pill in the status bar),
+  re-sends the location every 20 seconds and reconnects on its own if the link drops.
 
-## Установка
+## Installation
 
-1. На iPhone: Настройки → Конфиденциальность и безопасность → **Режим
-   разработчика** → вкл., перезагрузка.
-2. Установи **LocalDevVPN** из App Store, включи его.
-3. Поставь `ElseWhere.ipa` любым sideload-инструментом (Sideloadly, AltStore,
+1. On the iPhone: Settings → Privacy & Security → **Developer Mode** → on, then reboot.
+2. Install **LocalDevVPN** from the App Store and turn it on.
+3. Install `ElseWhere.ipa` with any sideloading tool (Sideloadly, AltStore,
    SideStore, Feather…).
-4. Открой ElseWhere → ⚙︎ → «Импортировать pairing file». Подойдёт обычный pairing
-   file (`.plist` / `.mobiledevicepairing`), например созданный `idevice_pair`
-   или jitterbugpair. Ещё его можно открыть через «Поделиться → ElseWhere» или
-   положить в папку ElseWhere через Finder.
-5. Тапни по карте или найди адрес → **«Сюда»**. «Идти» ведёт точку к цели с
-   заданной скоростью. «Сброс» возвращает настоящую геопозицию.
+4. Open ElseWhere → ⚙︎ → "Import pairing file". A regular pairing file
+   (`.plist` / `.mobiledevicepairing`) works, for example one made with `idevice_pair`
+   or jitterbugpair. You can also open it via "Share → ElseWhere" or
+   drop it into the ElseWhere folder in Finder.
+5. Tap the map or search for an address → **"Go here"**. "Walk" moves the location to the
+   target at the chosen speed. "Reset" restores your real location.
 
-Не выгружай ElseWhere из переключателя приложений: когда процесс умирает, iPhone
-возвращает реальное местоположение.
+Don't swipe ElseWhere away in the app switcher: when the process dies, the iPhone
+returns to the real location.
 
-## Сборка
+## Building
 
-Нужны Xcode, Homebrew, `rustup` и `xcodegen` (`brew install rustup xcodegen`).
+Requires Xcode, Homebrew, `rustup` and `xcodegen` (`brew install rustup xcodegen`).
 
 ```bash
-./scripts/build-idevice.sh   # собрать idevice под iOS и скопировать DDI из Xcode
-./scripts/build-ipa.sh       # собрать неподписанный ElseWhere.ipa
+./scripts/build-idevice.sh   # build idevice for iOS and copy the DDI from Xcode
+./scripts/build-ipa.sh       # build an unsigned ElseWhere.ipa
 ```
 
-Обновить DDI под новую iOS: обнови Xcode и снова запусти `build-idevice.sh`.
+To update the DDI for a new iOS: update Xcode and run `build-idevice.sh` again.
 
-## Если не работает
+## Troubleshooting
 
-Подробная ошибка видна в ⚙︎ → «Журнал».
+The detailed error is shown in ⚙︎ → "Log".
 
-| Ошибка | Что делать |
+| Error | What to do |
 |---|---|
-| CoreDeviceProxy / TCP provider | LocalDevVPN не включён или pairing file от другого устройства |
-| Сессия lockdownd / Pairing file | pairing file устарел: в iOS сбрасывали доверие. Создай новый |
-| Монтирование образа | телефон должен быть разблокирован, нужен интернет, включён режим разработчика |
-| Точка сбрасывается через время | проверь, что ElseWhere разрешена геолокация (нужна для работы в фоне) |
+| CoreDeviceProxy / TCP provider | LocalDevVPN is off, or the pairing file is from another device |
+| lockdownd session / Pairing file | The pairing file is outdated: trust was reset in iOS. Create a new one |
+| Image mount | The phone must be unlocked, online, and have Developer Mode on |
+| Location resets after a while | Make sure ElseWhere has location access (needed to run in the background) |
